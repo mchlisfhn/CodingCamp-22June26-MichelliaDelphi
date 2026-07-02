@@ -1,141 +1,337 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Expense & Budget Visualizer</title>
+  <title>Budget Visualizer — Michellia Delphi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
-  <div class="app-wrapper">
 
-    <!-- Header -->
-    <header class="app-header">
-      <h1>Expense & Budget Visualizer</h1>
-      <p class="subtitle">Track your spending at a glance</p>
-    </header>
+  <!-- ═══════════════════════════════════════════
+       STICKY NAVBAR
+  ════════════════════════════════════════════ -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="nav-inner">
+      <a href="#" class="nav-brand" aria-label="Budget Visualizer home">
+        <span class="nav-brand-icon" aria-hidden="true">💰</span>
+        <span class="nav-brand-text">BudgetViz</span>
+      </a>
 
-    <!-- Balance Card -->
-    <section class="balance-card">
-      <span class="balance-label">Total Spent</span>
-      <span class="balance-amount" id="totalBalance">Rp 0</span>
-    </section>
+      <ul class="nav-links" role="list" id="navLinks">
+        <li><a href="#section-dashboard" class="nav-link" data-section="dashboard">Dashboard</a></li>
+        <li><a href="#section-add"       class="nav-link" data-section="add">Add Expense</a></li>
+        <li><a href="#section-monthly"   class="nav-link" data-section="monthly">Monthly</a></li>
+        <li><a href="#section-analytics" class="nav-link" data-section="analytics">Analytics</a></li>
+      </ul>
 
-    <!-- Add Expense Form -->
-    <section class="card form-card">
-      <h2>Add Expense</h2>
-      <form id="expenseForm" novalidate>
-        <div class="form-group">
-          <label for="itemName">Item Name</label>
-          <input
-            type="text"
-            id="itemName"
-            placeholder="e.g. Lunch, Grab ride..."
-            maxlength="60"
-            autocomplete="off"
-          />
-          <span class="error-msg" id="nameError"></span>
-        </div>
-
-        <div class="form-group">
-          <label for="amount">Amount (Rp)</label>
-          <input
-            type="number"
-            id="amount"
-            placeholder="e.g. 50000"
-            min="1"
-            step="1"
-          />
-          <span class="error-msg" id="amountError"></span>
-        </div>
-
-        <div class="form-group">
-          <label for="category">Category</label>
-          <select id="category">
-            <option value="">-- Select category --</option>
-            <option value="Food">🍔 Food</option>
-            <option value="Transport">🚗 Transport</option>
-            <option value="Fun">🎉 Fun</option>
-          </select>
-          <span class="error-msg" id="categoryError"></span>
-        </div>
-
-        <!-- Custom category row -->
-        <div class="form-group custom-cat-row" id="customCatRow" style="display:none;">
-          <label for="customCatInput">New Category Name</label>
-          <div class="custom-cat-input-wrap">
-            <input
-              type="text"
-              id="customCatInput"
-              placeholder="e.g. Health, Shopping..."
-              maxlength="30"
-              autocomplete="off"
-            />
-            <button type="button" class="btn-add-cat" id="addCustomCatBtn">Add</button>
-          </div>
-          <span class="error-msg" id="customCatError"></span>
-        </div>
-
-        <button type="button" class="btn-add-custom-toggle" id="toggleCustomCat">
-          + Add custom category
+      <div class="nav-actions">
+        <!-- Dark mode toggle -->
+        <button
+          class="btn-theme"
+          id="themeToggle"
+          aria-label="Toggle dark mode"
+          title="Toggle dark/light mode"
+        >
+          <span class="theme-icon" aria-hidden="true">🌙</span>
         </button>
 
-        <button type="submit" class="btn-add">Add Expense</button>
-      </form>
-    </section>
-
-    <!-- Monthly Summary -->
-    <section class="card monthly-card" id="monthlySummaryCard">
-      <div class="monthly-header">
-        <h2>Monthly Summary</h2>
-        <button class="btn-toggle-monthly" id="toggleMonthlySummary" aria-expanded="false">
-          Show ▾
+        <!-- Hamburger -->
+        <button
+          class="btn-hamburger"
+          id="hamburger"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="mobileMenu"
+        >
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
         </button>
       </div>
-      <div class="monthly-body" id="monthlyBody" hidden>
-        <div class="monthly-list" id="monthlyList"></div>
-      </div>
-    </section>
-
-    <!-- Chart & Transactions (side by side on desktop) -->
-    <div class="main-content">
-
-      <!-- Pie Chart -->
-      <section class="card chart-card">
-        <h2>Spending by Category</h2>
-        <div class="chart-container">
-          <canvas id="spendingChart"></canvas>
-          <p class="chart-empty" id="chartEmpty">No data yet. Add an expense to see the chart.</p>
-        </div>
-      </section>
-
-      <!-- Transaction List -->
-      <section class="card list-card">
-        <div class="list-header">
-          <h2>Transactions</h2>
-          <div class="list-controls">
-            <select id="sortSelect" class="sort-select" aria-label="Sort transactions">
-              <option value="date">Sort: Date</option>
-              <option value="amount-desc">Sort: Amount ↓</option>
-              <option value="amount-asc">Sort: Amount ↑</option>
-              <option value="category">Sort: Category</option>
-            </select>
-            <button class="btn-clear" id="clearAll" title="Clear all transactions">Clear All</button>
-          </div>
-        </div>
-        <div class="transaction-list" id="transactionList">
-          <p class="empty-state" id="emptyState">No transactions yet.</p>
-        </div>
-      </section>
-
     </div>
 
-  </div>
+    <!-- Mobile menu -->
+    <div class="mobile-menu" id="mobileMenu" role="dialog" aria-label="Mobile navigation" hidden>
+      <ul role="list">
+        <li><a href="#section-dashboard" class="mobile-nav-link">📊 Dashboard</a></li>
+        <li><a href="#section-add"       class="mobile-nav-link">➕ Add Expense</a></li>
+        <li><a href="#section-monthly"   class="mobile-nav-link">📅 Monthly</a></li>
+        <li><a href="#section-analytics" class="mobile-nav-link">📈 Analytics</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════
+       PAGE WRAPPER
+  ════════════════════════════════════════════ -->
+  <div class="page">
+
+    <!-- ── HERO ───────────────────────────────── -->
+    <header class="hero" id="section-dashboard">
+      <div class="hero-text">
+        <h1 class="hero-title">Expense &amp; Budget Visualizer</h1>
+        <p class="hero-subtitle">Track, visualize, and control your spending — all in one place.</p>
+      </div>
+    </header>
+
+    <!-- ── DASHBOARD SUMMARY CARDS ────────────── -->
+    <section class="section" aria-label="Financial summary">
+      <div class="summary-grid">
+
+        <div class="summary-card summary-card--expenses" tabindex="0">
+          <div class="summary-icon" aria-hidden="true">💸</div>
+          <div class="summary-body">
+            <span class="summary-label">Total Expenses</span>
+            <span class="summary-value" id="totalBalance">Rp 0</span>
+          </div>
+          <div class="summary-trend" id="expenseTrend" aria-live="polite"></div>
+        </div>
+
+        <div class="summary-card summary-card--income" tabindex="0">
+          <div class="summary-icon" aria-hidden="true">💵</div>
+          <div class="summary-body">
+            <span class="summary-label">Monthly Budget</span>
+            <span class="summary-value" id="budgetDisplay">Rp 0</span>
+          </div>
+          <button class="summary-edit-btn" id="editBudgetBtn" aria-label="Set monthly budget">✏️ Set</button>
+        </div>
+
+        <div class="summary-card summary-card--remaining" tabindex="0">
+          <div class="summary-icon" aria-hidden="true">🏦</div>
+          <div class="summary-body">
+            <span class="summary-label">Remaining Budget</span>
+            <span class="summary-value" id="remainingBudget">Rp 0</span>
+          </div>
+          <div class="budget-bar-wrap" aria-label="Budget usage">
+            <div class="budget-bar" id="budgetBar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+        </div>
+
+        <div class="summary-card summary-card--savings" tabindex="0">
+          <div class="summary-icon" aria-hidden="true">📊</div>
+          <div class="summary-body">
+            <span class="summary-label">Savings Rate</span>
+            <span class="summary-value" id="savingsRate">—</span>
+          </div>
+          <div class="summary-sub" id="savingsSub" aria-live="polite"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── ADD EXPENSE FORM ────────────────────── -->
+    <section class="section" id="section-add" aria-labelledby="formHeading">
+      <div class="section-header">
+        <h2 class="section-title" id="formHeading">
+          <span aria-hidden="true">➕</span> Add Expense
+        </h2>
+      </div>
+
+      <div class="card form-card">
+        <form id="expenseForm" novalidate aria-label="Add expense form">
+          <div class="form-row">
+            <!-- Item Name -->
+            <div class="form-group">
+              <label for="itemName">Item Name</label>
+              <div class="input-wrap">
+                <span class="input-icon" aria-hidden="true">📝</span>
+                <input
+                  type="text"
+                  id="itemName"
+                  placeholder="e.g. Lunch, Grab ride..."
+                  maxlength="60"
+                  autocomplete="off"
+                  aria-describedby="nameError"
+                  aria-required="true"
+                />
+              </div>
+              <span class="error-msg" id="nameError" role="alert" aria-live="polite"></span>
+            </div>
+
+            <!-- Amount -->
+            <div class="form-group">
+              <label for="amount">Amount (Rp)</label>
+              <div class="input-wrap">
+                <span class="input-icon" aria-hidden="true">💲</span>
+                <input
+                  type="number"
+                  id="amount"
+                  placeholder="e.g. 50000"
+                  min="1"
+                  step="1"
+                  aria-describedby="amountError"
+                  aria-required="true"
+                />
+              </div>
+              <span class="error-msg" id="amountError" role="alert" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <!-- Category -->
+          <div class="form-group">
+            <label for="category">Category</label>
+            <div class="input-wrap">
+              <span class="input-icon" aria-hidden="true">🏷️</span>
+              <select
+                id="category"
+                aria-describedby="categoryError"
+                aria-required="true"
+              >
+                <option value="">— Select a category —</option>
+                <option value="Food">🍔 Food</option>
+                <option value="Transport">🚗 Transport</option>
+                <option value="Fun">🎉 Fun</option>
+              </select>
+            </div>
+            <span class="error-msg" id="categoryError" role="alert" aria-live="polite"></span>
+          </div>
+
+          <!-- Custom Category -->
+          <div class="custom-cat-row" id="customCatRow" style="display:none;" aria-live="polite">
+            <label for="customCatInput">New Category Name</label>
+            <div class="custom-cat-input-wrap">
+              <input
+                type="text"
+                id="customCatInput"
+                placeholder="e.g. Health, Shopping..."
+                maxlength="30"
+                autocomplete="off"
+                aria-describedby="customCatError"
+              />
+              <button type="button" class="btn-secondary" id="addCustomCatBtn">Add</button>
+            </div>
+            <span class="error-msg" id="customCatError" role="alert" aria-live="polite"></span>
+          </div>
+
+          <button
+            type="button"
+            class="btn-link"
+            id="toggleCustomCat"
+            aria-expanded="false"
+            aria-controls="customCatRow"
+          >+ Add custom category</button>
+
+          <button type="submit" class="btn-primary btn-submit">
+            <span aria-hidden="true">➕</span> Add Expense
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ── MONTHLY SUMMARY ─────────────────────── -->
+    <section class="section" id="section-monthly" aria-labelledby="monthlyHeading">
+      <div class="section-header">
+        <h2 class="section-title" id="monthlyHeading">
+          <span aria-hidden="true">📅</span> Monthly Summary
+        </h2>
+        <button
+          class="btn-outline"
+          id="toggleMonthlySummary"
+          aria-expanded="false"
+          aria-controls="monthlyBody"
+        >Show</button>
+      </div>
+
+      <div class="card" id="monthlyBody" hidden>
+        <div class="monthly-list" id="monthlyList" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ── ANALYTICS (Chart + Transactions) ──────── -->
+    <section class="section" id="section-analytics" aria-label="Analytics and transactions">
+      <div class="analytics-grid">
+
+        <!-- Pie Chart -->
+        <div class="card chart-card" aria-labelledby="chartHeading">
+          <h2 class="card-title" id="chartHeading">
+            <span aria-hidden="true">🥧</span> Spending by Category
+          </h2>
+          <div class="chart-container" role="img" aria-label="Pie chart of spending by category">
+            <canvas id="spendingChart"></canvas>
+            <p class="chart-empty" id="chartEmpty" aria-live="polite">
+              No data yet.<br />Add an expense to see the chart.
+            </p>
+          </div>
+        </div>
+
+        <!-- Transactions -->
+        <div class="card list-card" aria-labelledby="txHeading">
+          <div class="list-header">
+            <h2 class="card-title" id="txHeading">
+              <span aria-hidden="true">🧾</span> Transactions
+            </h2>
+            <div class="list-controls">
+              <label for="sortSelect" class="sr-only">Sort transactions</label>
+              <select id="sortSelect" class="sort-select" aria-label="Sort transactions">
+                <option value="date">⏱ Date</option>
+                <option value="amount-desc">↓ Amount (High)</option>
+                <option value="amount-asc">↑ Amount (Low)</option>
+                <option value="category">🏷 Category</option>
+              </select>
+              <button class="btn-danger-outline" id="clearAll" aria-label="Clear all transactions">
+                🗑 Clear All
+              </button>
+            </div>
+          </div>
+          <div
+            class="transaction-list"
+            id="transactionList"
+            role="list"
+            aria-label="Transaction list"
+            aria-live="polite"
+          >
+            <p class="empty-state" id="emptyState">No transactions yet.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── BUDGET MODAL ─────────────────────────── -->
+    <div
+      class="modal-overlay"
+      id="budgetModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="budgetModalTitle"
+      hidden
+    >
+      <div class="modal">
+        <div class="modal-header">
+          <h3 id="budgetModalTitle">Set Monthly Budget</h3>
+          <button class="modal-close" id="closeBudgetModal" aria-label="Close budget dialog">✕</button>
+        </div>
+        <div class="modal-body">
+          <label for="budgetInput">Monthly Budget (Rp)</label>
+          <input
+            type="number"
+            id="budgetInput"
+            placeholder="e.g. 3000000"
+            min="1"
+            class="modal-input"
+            aria-describedby="budgetInputHint"
+          />
+          <p class="modal-hint" id="budgetInputHint">Set to 0 to clear the budget.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-outline" id="cancelBudgetModal">Cancel</button>
+          <button class="btn-primary" id="saveBudgetBtn">Save Budget</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /page -->
+
+  <!-- ── FOOTER ─────────────────────────────────── -->
+  <footer class="footer" role="contentinfo">
+    <p>© 2026 <strong>Michellia Delphi Isfahan Pravda</strong> · Budget Visualizer</p>
+  </footer>
 
   <script src="js/app.js"></script>
-  <footer style="text-align:center; padding:1rem; color:#6b7280; font-size:0.85rem; margin-top:1rem;">
-  &copy; 2026 Michellia Delphi Isfahan Pravda
-  </footer>
 </body>
 </html>
